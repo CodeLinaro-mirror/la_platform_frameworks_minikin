@@ -128,13 +128,13 @@ TEST(FontCollectionTest, createWithVariations) {
 
     MinikinAutoUnref<MinikinFont> multiAxisFont(new MinikinFontForTest(kMultiAxisFont));
     MinikinAutoUnref<FontFamily> multiAxisFamily(new FontFamily(
-        std::vector<Font>({ Font(multiAxisFont.get(), FontStyle()) })));
+            std::vector<Font>({ Font(multiAxisFont.get(), FontStyle()) })));
     std::vector<FontFamily*> multiAxisFamilies({multiAxisFamily.get()});
     MinikinAutoUnref<FontCollection> multiAxisFc(new FontCollection(multiAxisFamilies));
 
     MinikinAutoUnref<MinikinFont> noAxisFont(new MinikinFontForTest(kNoAxisFont));
     MinikinAutoUnref<FontFamily> noAxisFamily(new FontFamily(
-        std::vector<Font>({ Font(noAxisFont.get(), FontStyle()) })));
+            std::vector<Font>({ Font(noAxisFont.get(), FontStyle()) })));
     std::vector<FontFamily*> noAxisFamilies({noAxisFamily.get()});
     MinikinAutoUnref<FontCollection> noAxisFc(new FontCollection(noAxisFamilies));
 

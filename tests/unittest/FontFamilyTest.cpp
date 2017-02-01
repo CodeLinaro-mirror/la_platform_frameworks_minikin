@@ -534,11 +534,11 @@ TEST_F(FontFamilyTest, createFamilyWithVariationTest) {
 
     MinikinAutoUnref<MinikinFont> multiAxisFont(new MinikinFontForTest(kMultiAxisFont));
     MinikinAutoUnref<FontFamily> multiAxisFamily(new FontFamily(
-        std::vector<Font>({Font(multiAxisFont.get(), FontStyle())})));
+            std::vector<Font>({Font(multiAxisFont.get(), FontStyle())})));
 
     MinikinAutoUnref<MinikinFont> noAxisFont(new MinikinFontForTest(kNoAxisFont));
     MinikinAutoUnref<FontFamily> noAxisFamily(new FontFamily(
-        std::vector<Font>({Font(noAxisFont.get(), FontStyle())})));
+            std::vector<Font>({Font(noAxisFont.get(), FontStyle())})));
 
     {
         // Do not ceate new instance if none of variations are specified.

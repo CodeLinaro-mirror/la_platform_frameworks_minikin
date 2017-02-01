@@ -100,6 +100,11 @@ Font::~Font() {
     typeface->UnrefLocked();
 }
 
+void Font::clearElementsWithLock(std::vector<minikin::Font>* fonts) {
+    android::AutoMutex _l(gMinikinLock);
+    fonts->clear();
+}
+
 FontFamily::FontFamily(std::vector<Font>&& fonts) : FontFamily(0 /* variant */, std::move(fonts)) {
 }
 

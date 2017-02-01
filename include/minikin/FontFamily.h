@@ -110,6 +110,11 @@ struct Font {
     MinikinFont* typeface;
     FontStyle style;
     std::unordered_set<AxisTag> supportedAxes;
+
+    // TODO: remove this weird function. http://b/28119474
+    // MinikinFont requres mutex lock for destruction, but the mutex lock is not
+    // visible from outside of minikin library.
+    static void clearElementsWithLock(std::vector<minikin::Font>* fonts);
 };
 
 struct FontVariation {
