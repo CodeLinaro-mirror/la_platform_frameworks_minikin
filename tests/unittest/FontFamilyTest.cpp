@@ -495,7 +495,7 @@ TEST_F(FontLanguagesTest, registerLanguageListTest) {
 // U+717D U+FE02 (VS3)
 // U+717D U+E0102 (VS19)
 // U+717D U+E0103 (VS20)
-const char kVsTestFont[] = kTestFontDir "VarioationSelectorTest-Regular.ttf";
+const char kVsTestFont[] = kTestFontDir "VariationSelectorTest-Regular.ttf";
 
 class FontFamilyTest : public ICUTestBase {
 public:
@@ -654,6 +654,52 @@ TEST_F(FontFamilyTest, createFamilyWithVariationTest) {
         EXPECT_NE(multiAxisFamily.get(), newFamily.get());
         EXPECT_EQ(nullptr, noAxisFamily->createFamilyWithVariation(variations));
     }
+}
+
+TEST_F(FontFamilyTest, supportedAxesRestoreFromSerializedBuffer) {
+    const char kFontPath[] = kTestFontDir "/MultiAxis.ttf";
+
+    std::shared_ptr<MinikinFont> font(new MinikinFontForTest(kFontPath));
+    std::shared_ptr<FontFamily> family =
+            std::make_shared<FontFamily>(std::vector<Font>({Font(font, FontStyle())}));
+
+    size_t necessaryBytes = family->writeAcceleratorTable(nullptr);
+    ASSERT_NE(0U, necessaryBytes);
+    std::vector<uint8_t> buffer;
+    buffer.resize(necessaryBytes);
+    family->writeAcceleratorTable(buffer.data());
+
+    std::shared_ptr<FontFamily> restoredMultiAxisFamily =
+            std::make_shared<FontFamily>(std::vector<Font>({Font(font, FontStyle())}),
+                    buffer.data(), buffer.size());
+
+    // This font has 'wdth' and 'wght' axes.
+    const std::unordered_set<AxisTag>& supportedAxes = family->supportedAxes();
+    ASSERT_EQ(2U, supportedAxes.size());
+    EXPECT_NE(supportedAxes.end(), supportedAxes.find(MinikinFont::MakeTag('w', 'd', 't', 'h')));
+    EXPECT_NE(supportedAxes.end(), supportedAxes.find(MinikinFont::MakeTag('w', 'g', 'h', 't')));
+}
+
+TEST_F(FontFamilyTest, supportedAxesRestoreFromSerializedBuffer_NoAxisFont) {
+    const char kFontPath[] = kTestFontDir "/Regular.ttf";
+
+    std::shared_ptr<MinikinFont> font(new MinikinFontForTest(kFontPath));
+    std::shared_ptr<FontFamily> family =
+            std::make_shared<FontFamily>(std::vector<Font>({Font(font, FontStyle())}));
+
+    size_t necessaryBytes = family->writeAcceleratorTable(nullptr);
+    ASSERT_NE(0U, necessaryBytes);
+    std::vector<uint8_t> buffer;
+    buffer.resize(necessaryBytes);
+    family->writeAcceleratorTable(buffer.data());
+
+    std::shared_ptr<FontFamily> restoredMultiAxisFamily =
+            std::make_shared<FontFamily>(std::vector<Font>({Font(font, FontStyle())}),
+                    buffer.data(), buffer.size());
+
+    // This font supports no axes.
+    const std::unordered_set<AxisTag>& supportedAxes = family->supportedAxes();
+    EXPECT_TRUE(supportedAxes.empty());
 }
 
 }  // namespace minikin

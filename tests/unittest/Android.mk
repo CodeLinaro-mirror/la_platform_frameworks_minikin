@@ -32,7 +32,7 @@ LOCAL_TEST_DATA := \
     data/NoGlyphFont.ttf \
     data/Regular.ttf \
     data/TextEmojiFont.ttf \
-    data/VarioationSelectorTest-Regular.ttf \
+    data/VariationSelectorTest-Regular.ttf \
     data/ZhHans.ttf \
     data/ZhHant.ttf \
     data/itemize.xml \
@@ -76,6 +76,8 @@ LOCAL_SRC_FILES += \
     GraphemeBreakTests.cpp \
     LayoutTest.cpp \
     LayoutUtilsTest.cpp \
+    MeasurementTests.cpp \
+    SparseBitSetTest.cpp \
     UnicodeUtilsTest.cpp \
     WordBreakerTests.cpp
 
