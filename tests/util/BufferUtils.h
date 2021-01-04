@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2015 The Android Open Source Project
+ * Copyright (C) 2020 The Android Open Source Project
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,26 +14,28 @@
  * limitations under the License.
  */
 
-#ifndef MINIKIN_TEST_ICU_ENVIRONMENT_H
-#define MINIKIN_TEST_ICU_ENVIRONMENT_H
+#ifndef MINIKIN_TEST_BUFFER_UTILS_H
+#define MINIKIN_TEST_BUFFER_UTILS_H
 
-#include <aicu/AIcu.h>
-#include <gtest/gtest.h>
+#include <minikin/Buffer.h>
+#include <vector>
 
 namespace minikin {
 
-class ICUEnvironment : public testing::Environment {
-public:
-    ICUEnvironment() : testing::Environment() {}
+template <class T>
+std::vector<uint8_t> allocateBuffer(const T& t) {
+    BufferWriter writer(nullptr);
+    t.writeTo(&writer);
+    return std::vector<uint8_t>(writer.size());
+}
 
-    virtual void SetUp() override {
-        AIcu_register();
-    }
-
-    virtual void TearDown() override {
-        AIcu_deregister();
-    }
-};
+template <class T, auto arg>
+std::vector<uint8_t> allocateBuffer(const T& t) {
+    BufferWriter writer(nullptr);
+    t.template writeTo<arg>(&writer);
+    return std::vector<uint8_t>(writer.size());
+}
 
 }  // namespace minikin
-#endif  //  MINIKIN_TEST_ICU_ENVIRONMENT_H
+
+#endif  // MINIKIN_TEST_BUFFER_UTILS_H
