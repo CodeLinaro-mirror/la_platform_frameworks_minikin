@@ -40,6 +40,8 @@ cc_test {
         "liblog",
         "libutils",
         "libz",
+        "libcutils",
+        "aconfig_text_flags_c_lib",
     ],
 
     srcs: [

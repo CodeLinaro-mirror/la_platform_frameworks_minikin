@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <limits>
 
+#include "FeatureFlags.h"
 #include "HyphenatorMap.h"
 #include "LayoutUtils.h"
 #include "LineBreakerUtil.h"
@@ -167,7 +168,8 @@ std::vector<DesperateBreak> populateDesperatePoints(const U16StringPiece& textBu
                                                     const Range& range, const Run& run) {
     std::vector<DesperateBreak> out;
 
-    if (run.lineBreakWordStyle() == LineBreakWordStyle::None) {
+    if (!features::phrase_strict_fallback() ||
+        run.lineBreakWordStyle() == LineBreakWordStyle::None) {
         ParaWidth width = measured.widths[range.getStart()];
         for (uint32_t i = range.getStart() + 1; i < range.getEnd(); ++i) {
             const float w = measured.widths[i];
@@ -285,7 +287,8 @@ OptimizeContext populateCandidates(const U16StringPiece& textBuf, const Measured
             if (proc.widthFromLastWordBreak() > minLineWidth) {
                 desperateBreaks = populateDesperatePoints(textBuf, measured, contextRange, *run);
             }
-            appendWithMerging(beginHyIter, doHyphenation ? hyIter : beginHyIter, desperateBreaks,
+            const bool doHyphenationRun = doHyphenation && run->canHyphenate();
+            appendWithMerging(beginHyIter, doHyphenationRun ? hyIter : beginHyIter, desperateBreaks,
                               proc, hyphenPenalty, isRtl, &result);
 
             // We skip breaks for zero-width characters inside replacement spans.
