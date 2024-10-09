@@ -36,6 +36,7 @@ const uint32_t TAG_fvar = MakeTag('f', 'v', 'a', 'r');
 // Axis tags
 const uint32_t TAG_wght = MakeTag('w', 'g', 'h', 't');
 const uint32_t TAG_ital = MakeTag('i', 't', 'a', 'l');
+const uint32_t TAG_slnt = MakeTag('s', 'l', 'n', 't');
 
 }  // namespace minikin
 
