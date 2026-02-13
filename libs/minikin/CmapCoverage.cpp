@@ -526,7 +526,7 @@ SparseBitSet CmapCoverage::getCoverage(const uint8_t* cmap_data, size_t cmap_siz
         }
 
         if (success) {
-            coverage = SparseBitSet(&coverageVec.front(), coverageVec.size() >> 1);
+            coverage = SparseBitSet(coverageVec.data(), coverageVec.size() >> 1);
         }
     }
 
