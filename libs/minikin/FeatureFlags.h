@@ -31,6 +31,7 @@ DEFINE_FEATURE_FLAG_ACCESSOROR(rust_hyphenator);
 DEFINE_FEATURE_FLAG_ACCESSOROR(language_specific_extent);
 DEFINE_FEATURE_FLAG_ACCESSOROR(use_region_for_font_fallback);
 DEFINE_FEATURE_FLAG_ACCESSOROR(emoji_presentation_font_fallback);
+DEFINE_FEATURE_FLAG_ACCESSOROR(lazy_font_loading);
 
 }  // namespace features
 
