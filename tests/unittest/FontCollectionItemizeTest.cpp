@@ -1458,15 +1458,37 @@ TEST(FontCollectionItemizeTest, itemize_emojiSelection_withFE0F) {
     EXPECT_EQ(kMixedEmojiFont, getFontName(runs[0]));
 }
 
+TEST_WITH_FLAGS(FontCollectionItemizeTest, itemize_emojiSelection_defaultPresentation,
+                REQUIRES_FLAGS_ENABLED(ACONFIG_FLAG(com::android::text::flags,
+                                                    emoji_presentation_font_fallback))) {
+    auto collection = buildFontCollectionFromXml(kEmojiXmlFile);
+
+    // U+261D is in the override list, so it should be emoji presentation.
+    auto runs = itemize(collection, "U+261D");
+    EXPECT_EQ(kColorEmojiFont, getFontName(runs[0]));
+
+    // U+203C is NOT in the override list and has text default presentation.
+    runs = itemize(collection, "U+203C");
+    EXPECT_EQ(kTextEmojiFont, getFontName(runs[0]));
+
+    // U+23E9 has emoji default presentation.
+    runs = itemize(collection, "U+23E9");
+    EXPECT_EQ(kColorEmojiFont, getFontName(runs[0]));
+}
+
 TEST(FontCollectionItemizeTest, itemize_emojiSelection_with_skinTone) {
     auto collection = buildFontCollectionFromXml(kEmojiXmlFile);
 
-    // TextEmoji font is selected since it is listed before ColorEmoji font.
+    // Before the default presentation of emoji is considered for font fallback, TextEmoji font is
+    // selected since it is listed before ColorEmoji font, otherwise the ColorEmoji font is
+    // selected because the default presentation of U+261D is emoji.
     auto runs = itemize(collection, "U+261D");
     ASSERT_EQ(1U, runs.size());
     EXPECT_EQ(0, runs[0].start);
     EXPECT_EQ(1, runs[0].end);
-    EXPECT_EQ(kTextEmojiFont, getFontName(runs[0]));
+    const char* expectedFont =
+            features::emoji_presentation_font_fallback() ? kColorEmojiFont : kTextEmojiFont;
+    EXPECT_EQ(expectedFont, getFontName(runs[0]));
 
     // If skin tone is specified, it should be colored.
     runs = itemize(collection, "U+261D U+1F3FD");

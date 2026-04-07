@@ -405,6 +405,8 @@ bool FontCollection::isPrimaryFamily(const std::shared_ptr<FontFamily>& fontFami
 // - Returns 3 if the font family supports the variation sequence.
 // - Returns 2 if the vs is a color variation selector (U+FE0F) and if the font is an emoji font.
 // - Returns 2 if the vs is a text variation selector (U+FE0E) and if the font is not an emoji font.
+// - Returns 2 if the vs and the locale emoji style are not specified, and the emoji default
+//   presentation matches the font presentation.
 // - Returns 1 if the variation selector is not specified or if the font family only supports the
 //   variation sequence's base character.
 uint32_t FontCollection::calcCoverageScore(uint32_t ch, uint32_t vs, uint32_t localeListId,
@@ -441,8 +443,13 @@ uint32_t FontCollection::calcCoverageScore(uint32_t ch, uint32_t vs, uint32_t lo
             case EmojiStyle::EMPTY:
             case EmojiStyle::DEFAULT:
             default:
-                // Do not give any extra score for the default emoji style.
-                return 1;
+                if (features::emoji_presentation_font_fallback() && isEmoji(ch)) {
+                    colorEmojiRequest = isEmojiPresentation(ch);
+                } else {
+                    // Do not give any extra score for the default emoji style.
+                    return 1;
+                }
+
                 break;
         }
     }

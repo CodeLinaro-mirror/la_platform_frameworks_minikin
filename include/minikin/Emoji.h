@@ -27,6 +27,9 @@ bool isEmojiBase(uint32_t c);
 // Returns true if c is emoji modifier.
 bool isEmojiModifier(uint32_t c);
 
+// Returns true if c is emoji presentation.
+bool isEmojiPresentation(uint32_t c);
+
 inline bool isRegionalIndicator(uint32_t c) {
     return 0x1F1E6 <= c && c <= 0x1F1FF;
 }
