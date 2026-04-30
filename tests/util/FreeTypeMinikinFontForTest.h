@@ -50,13 +50,11 @@ public:
                        const FontFakery& fakery) const override;
 
     const std::string& GetFontPath() const override { return mFontPath; }
-    const void* GetFontData() const override;
-    size_t GetFontSize() const override;
+    const void* GetFontData() const { return mFontData; }
+    size_t GetFontSize() const { return mFontSize; }
     int GetFontIndex() const { return mFontIndex; }
     const VariationSettings& GetAxes() const { return mAxes; }
     std::shared_ptr<MinikinFont> createFontWithVariation(const VariationSettings&) const;
-
-    bool isFontDataRequested() const { return mFontDataRequested; }
 
 private:
     const std::string mFontPath;
@@ -67,8 +65,6 @@ private:
 
     FT_Library mFtLibrary;
     FT_Face mFtFace;
-
-    mutable bool mFontDataRequested = false;
 
     MINIKIN_PREVENT_COPY_AND_ASSIGN(FreeTypeMinikinFontForTest);
 };
