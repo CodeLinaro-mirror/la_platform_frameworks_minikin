@@ -27,7 +27,7 @@ namespace minikin {
 
 TEST_WITH_FLAGS(LazyFontTest, LazyLoadingTest,
                 REQUIRES_FLAGS_ENABLED(ACONFIG_FLAG(com::android::text::flags,
-                                                    lazy_font_loading))) {
+                                                    lazy_font_loading2))) {
     auto minikinFont = std::make_shared<FreeTypeMinikinFontForTest>(getTestFontPath("Ascii.ttf"));
     EXPECT_FALSE(minikinFont->isFontDataRequested());
 
@@ -44,7 +44,7 @@ TEST_WITH_FLAGS(LazyFontTest, LazyLoadingTest,
 
 TEST_WITH_FLAGS(LazyFontTest, BufferReaderLazyLoadingTest,
                 REQUIRES_FLAGS_ENABLED(ACONFIG_FLAG(com::android::text::flags,
-                                                    lazy_font_loading))) {
+                                                    lazy_font_loading2))) {
     FreeTypeMinikinFontForTestFactory::init();
     auto minikinFont = std::make_shared<FreeTypeMinikinFontForTest>(getTestFontPath("Ascii.ttf"));
     std::shared_ptr<Font> original =
