@@ -454,6 +454,10 @@ bool Locale::isEqualScript(const Locale& other) const {
     return other.mScript == mScript;
 }
 
+bool Locale::isEqualRegion(const Locale& other) const {
+    return other.mRegion == mRegion;
+}
+
 // static
 bool Locale::supportsScript(uint8_t providedBits, uint8_t requestedBits) {
     return requestedBits != 0 && (providedBits & requestedBits) == requestedBits;

@@ -39,6 +39,38 @@ bool isEmojiBase(uint32_t c) {
     return u_hasBinaryProperty(c, UCHAR_EMOJI_MODIFIER_BASE);
 }
 
+// Characters with default text presentation that have been customized to use the default emoji
+// presentation in Android.
+static const uint32_t emojiPresentationOverrides[] = {
+        0x2600,  // Black Sun with Rays
+        0x2601,  // Cloud
+        0x260E,  // Black Telephone
+        0x261D,  // White Up Pointing Index
+        0x263A,  // White Smiling Face
+        0x2660,  // Black Spade Suit
+        0x2663,  // Black Club Suit
+        0x2665,  // Black Heart Suit
+        0x2666,  // Black Diamond Suit
+        0x270C,  // Victory Hand
+        0x2744,  // Snowflake
+        0x2764   // Heavy Black Heart
+};
+
+static bool isEmojiPresentationOverridden(uint32_t c) {
+    for (size_t i = 0;
+         i < sizeof(emojiPresentationOverrides) / sizeof(emojiPresentationOverrides[0]); i++) {
+        if (emojiPresentationOverrides[i] == c) return true;
+    }
+    return false;
+}
+
+bool isEmojiPresentation(uint32_t c) {
+    if (isEmojiPresentationOverridden(c)) {
+        return true;
+    }
+    return u_hasBinaryProperty(c, UCHAR_EMOJI_PRESENTATION);
+}
+
 UCharDirection emojiBidiOverride(const void* /* context */, UChar32 c) {
     return u_charDirection(c);
 }

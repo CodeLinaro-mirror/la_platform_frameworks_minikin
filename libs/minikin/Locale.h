@@ -27,8 +27,8 @@
 
 namespace minikin {
 
-// Due to the limits in font fallback score calculation, we can't use anything more than 12 locales.
-const size_t FONT_LOCALE_LIMIT = 12;
+// Due to the limits in font fallback score calculation, we can't use anything more than 11 locales.
+const size_t FONT_LOCALE_LIMIT = 11;
 
 // The language or region code is encoded to 15 bits.
 constexpr uint16_t NO_LANGUAGE = 0x7fff;
@@ -119,6 +119,8 @@ public:
     EmojiStyle getEmojiStyle() const { return mEmojiStyle; }
 
     bool isEqualScript(const Locale& other) const;
+
+    bool isEqualRegion(const Locale& other) const;
 
     // Returns true if this script supports the given script. For example, ja-Jpan supports Hira,
     // ja-Hira doesn't support Jpan.

@@ -405,6 +405,8 @@ bool FontCollection::isPrimaryFamily(const std::shared_ptr<FontFamily>& fontFami
 // - Returns 3 if the font family supports the variation sequence.
 // - Returns 2 if the vs is a color variation selector (U+FE0F) and if the font is an emoji font.
 // - Returns 2 if the vs is a text variation selector (U+FE0E) and if the font is not an emoji font.
+// - Returns 2 if the vs and the locale emoji style are not specified, and the emoji default
+//   presentation matches the font presentation.
 // - Returns 1 if the variation selector is not specified or if the font family only supports the
 //   variation sequence's base character.
 uint32_t FontCollection::calcCoverageScore(uint32_t ch, uint32_t vs, uint32_t localeListId,
@@ -441,8 +443,13 @@ uint32_t FontCollection::calcCoverageScore(uint32_t ch, uint32_t vs, uint32_t lo
             case EmojiStyle::EMPTY:
             case EmojiStyle::DEFAULT:
             default:
-                // Do not give any extra score for the default emoji style.
-                return 1;
+                if (features::emoji_presentation_font_fallback() && isEmoji(ch)) {
+                    colorEmojiRequest = isEmojiPresentation(ch);
+                } else {
+                    // Do not give any extra score for the default emoji style.
+                    return 1;
+                }
+
                 break;
         }
     }
@@ -468,6 +475,11 @@ uint32_t FontCollection::calcCoverageScore(uint32_t ch, uint32_t vs, uint32_t lo
 //   LocaleScore = s(0) * 5^(m - 1) + s(1) * 5^(m - 2) + ... + s(m - 2) * 5 + s(m - 1)
 // Here, m is the maximum number of locales to be compared, and s(i) is the i-th locale's matching
 // score. The possible values of s(i) are 0, 1, 2, 3 and 4.
+//
+// Additionally, the region match also contributes to the final locale score with less priority
+// than the LocaleScore calculated with the above criteria:
+//   FinalLocalScore = (2 * LocaleScore) + RegionScore
+// The RegionScore is 1 if there's at least match region, otherwise 0.
 uint32_t FontCollection::calcLocaleMatchingScore(uint32_t userLocaleListId,
                                                  const FontFamily& fontFamily) {
     const LocaleList& localeList = LocaleListCache::getById(userLocaleListId);
@@ -478,7 +490,25 @@ uint32_t FontCollection::calcLocaleMatchingScore(uint32_t userLocaleListId,
     for (size_t i = 0; i < maxCompareNum; ++i) {
         score = score * 5u + localeList[i].calcScoreFor(fontLocaleList);
     }
-    return score;
+
+    if (!features::use_region_for_font_fallback()) {
+        return score;
+    }
+
+    uint32_t region_score = 0;
+    for (size_t i = 0; i < maxCompareNum; ++i) {
+        for (size_t j = 0; j < fontLocaleList.size(); ++j) {
+            if (localeList[i].isEqualRegion(fontLocaleList[j])) {
+                region_score = 1;
+                break;
+            }
+        }
+        if (region_score > 0) {
+            break;
+        }
+    }
+
+    return score * 2 + region_score;
 }
 
 // Calculates a font score based on variant ("compact" or "elegant") matching.

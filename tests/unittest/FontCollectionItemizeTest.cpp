@@ -14,23 +14,24 @@
  * limitations under the License.
  */
 
-#include "minikin/FontCollection.h"
+#include <com_android_text_flags.h>
+#include <flag_macros.h>
+#include <gtest/gtest.h>
 
 #include <memory>
 
-#include <gtest/gtest.h>
-
-#include "minikin/FontFamily.h"
-#include "minikin/FontFileParser.h"
-#include "minikin/LocaleList.h"
-#include "minikin/MinikinPaint.h"
-
+#include "FeatureFlags.h"
 #include "FontTestUtils.h"
 #include "FreeTypeMinikinFontForTest.h"
 #include "Locale.h"
 #include "LocaleListCache.h"
 #include "MinikinInternal.h"
 #include "UnicodeUtils.h"
+#include "minikin/FontCollection.h"
+#include "minikin/FontFamily.h"
+#include "minikin/FontFileParser.h"
+#include "minikin/LocaleList.h"
+#include "minikin/MinikinPaint.h"
 
 namespace minikin {
 
@@ -848,7 +849,7 @@ TEST(FontCollectionItemizeTest, itemize_LocaleScore) {
             // Subscript match case, e.g. Jpan supports Hira.
             {"en-Hira", {"ja-Jpan"}, 0},
             {"zh-Hani", {"zh-Hans", "zh-Hant"}, 0},
-            {"zh-Hani", {"zh-Hant", "zh-Hans"}, 0},
+            {"zh-Hani-CN", {"zh-Hant-CN", "zh-Hans-CN"}, 0},
             {"en-Hira", {"zh-Hant", "ja-Jpan", "ja-Jpan"}, 1},
 
             // Language match case
@@ -864,7 +865,7 @@ TEST(FontCollectionItemizeTest, itemize_LocaleScore) {
             {"ja-Hira", {"en-Latn", "ja-Latn", "en-Jpan", "en-Jpan"}, 2},
 
             // Language match only happens if the script matches.
-            {"ja-Hira", {"en-Latn", "ja-Latn"}, 0},
+            {"ja-Hira-JP", {"en-Latn-JP", "ja-Latn-JP"}, 0},
             {"ja-Hira", {"en-Jpan", "ja-Jpan"}, 1},
 
             // Multiple locales.
@@ -918,7 +919,7 @@ TEST(FontCollectionItemizeTest, itemize_LocaleScore) {
             {"en-Latn,en-Zsye,ja-Jpan-u-em-text", {"zh", "en-Zsye", "en-Zsym"}, 1},
     };
 
-    for (auto testCase : testCases) {
+    auto runTest = [&](const TestCase& testCase) {
         std::string fontLocaleStr = "{";
         for (size_t i = 0; i < testCase.fontLocales.size(); ++i) {
             if (i != 0) {
@@ -973,6 +974,21 @@ TEST(FontCollectionItemizeTest, itemize_LocaleScore) {
         // Lookup used font family by MinikinFont*.
         const int usedLocaleIndex = fontLocaleIdxMap[runs[0].fakedFont.typeface().get()];
         EXPECT_EQ(testCase.selectedFontIndex, usedLocaleIndex);
+    };
+
+    for (const auto& testCase : testCases) {
+        runTest(testCase);
+    }
+
+    if (features::use_region_for_font_fallback()) {
+        const TestCase regionMatchTestCases[] = {
+                {"en-Latn-JP", {"zh-Hans-CN", "ja-Jpan-JP"}, 1},
+                {"en-Latn-JP", {"zh-Hans-CN", "ja-Jpan-JP", "en-Latn-US"}, 2},
+                {"en-Latn-JP", {"en-Latn-US", "en-Latn-JP"}, 1},
+        };
+        for (const auto& testCase : regionMatchTestCases) {
+            runTest(testCase);
+        }
     }
 }
 
@@ -1442,15 +1458,37 @@ TEST(FontCollectionItemizeTest, itemize_emojiSelection_withFE0F) {
     EXPECT_EQ(kMixedEmojiFont, getFontName(runs[0]));
 }
 
+TEST_WITH_FLAGS(FontCollectionItemizeTest, itemize_emojiSelection_defaultPresentation,
+                REQUIRES_FLAGS_ENABLED(ACONFIG_FLAG(com::android::text::flags,
+                                                    emoji_presentation_font_fallback))) {
+    auto collection = buildFontCollectionFromXml(kEmojiXmlFile);
+
+    // U+261D is in the override list, so it should be emoji presentation.
+    auto runs = itemize(collection, "U+261D");
+    EXPECT_EQ(kColorEmojiFont, getFontName(runs[0]));
+
+    // U+203C is NOT in the override list and has text default presentation.
+    runs = itemize(collection, "U+203C");
+    EXPECT_EQ(kTextEmojiFont, getFontName(runs[0]));
+
+    // U+23E9 has emoji default presentation.
+    runs = itemize(collection, "U+23E9");
+    EXPECT_EQ(kColorEmojiFont, getFontName(runs[0]));
+}
+
 TEST(FontCollectionItemizeTest, itemize_emojiSelection_with_skinTone) {
     auto collection = buildFontCollectionFromXml(kEmojiXmlFile);
 
-    // TextEmoji font is selected since it is listed before ColorEmoji font.
+    // Before the default presentation of emoji is considered for font fallback, TextEmoji font is
+    // selected since it is listed before ColorEmoji font, otherwise the ColorEmoji font is
+    // selected because the default presentation of U+261D is emoji.
     auto runs = itemize(collection, "U+261D");
     ASSERT_EQ(1U, runs.size());
     EXPECT_EQ(0, runs[0].start);
     EXPECT_EQ(1, runs[0].end);
-    EXPECT_EQ(kTextEmojiFont, getFontName(runs[0]));
+    const char* expectedFont =
+            features::emoji_presentation_font_fallback() ? kColorEmojiFont : kTextEmojiFont;
+    EXPECT_EQ(expectedFont, getFontName(runs[0]));
 
     // If skin tone is specified, it should be colored.
     runs = itemize(collection, "U+261D U+1F3FD");

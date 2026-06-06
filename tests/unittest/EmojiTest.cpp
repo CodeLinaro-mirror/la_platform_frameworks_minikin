@@ -121,4 +121,31 @@ TEST(EmojiTest, emojiBidiOverrideTest) {
     EXPECT_EQ(U_OTHER_NEUTRAL, emojiBidiOverride(nullptr, 0x1F9E6));  // SOCKS
 }
 
+TEST(EmojiTest, isEmojiPresentationTest) {
+    // Android Overrides
+    EXPECT_TRUE(isEmojiPresentation(0x2600));  // BLACK SUN WITH RAYS
+    EXPECT_TRUE(isEmojiPresentation(0x2601));  // CLOUD
+    EXPECT_TRUE(isEmojiPresentation(0x260E));  // BLACK TELEPHONE
+    EXPECT_TRUE(isEmojiPresentation(0x261D));  // WHITE UP POINTING INDEX
+    EXPECT_TRUE(isEmojiPresentation(0x263A));  // WHITE SMILING FACE
+    EXPECT_TRUE(isEmojiPresentation(0x2660));  // BLACK SPADE SUIT
+    EXPECT_TRUE(isEmojiPresentation(0x2663));  // BLACK CLUB SUIT
+    EXPECT_TRUE(isEmojiPresentation(0x2665));  // BLACK HEART SUIT
+    EXPECT_TRUE(isEmojiPresentation(0x2666));  // BLACK DIAMOND SUIT
+    EXPECT_TRUE(isEmojiPresentation(0x270C));  // VICTORY HAND
+    EXPECT_TRUE(isEmojiPresentation(0x2744));  // SNOWFLAKE
+    EXPECT_TRUE(isEmojiPresentation(0x2764));  // HEAVY BLACK HEART
+
+    // Unicode Default Emoji Presentation
+    EXPECT_TRUE(isEmojiPresentation(0x1F600));  // GRINNING FACE
+    EXPECT_TRUE(isEmojiPresentation(0x1F469));  // WOMAN
+
+    // Unicode Default Text Presentation (but isEmoji is true)
+    EXPECT_FALSE(isEmojiPresentation(0x0023));  // NUMBER SIGN
+    EXPECT_FALSE(isEmojiPresentation(0x203C));  // DOUBLE EXCLAMATION MARK
+
+    // Non-Emoji
+    EXPECT_FALSE(isEmojiPresentation(0x0061));  // LATIN SMALL LETTER A
+}
+
 }  // namespace minikin

@@ -17,28 +17,25 @@
 #ifndef MINIKIN_FEATURE_FLAGS_H
 #define MINIKIN_FEATURE_FLAGS_H
 
-#ifdef __ANDROID__
 #include <com_android_text_flags.h>
-#endif  // __ANDROID__
 
 namespace features {
 
-#ifdef __ANDROID__
 #define DEFINE_FEATURE_FLAG_ACCESSOROR(feature_name)                \
     inline bool feature_name() {                                    \
         static bool flag = com_android_text_flags_##feature_name(); \
         return flag;                                                \
     }
-#else  //  __ANDROID__
-#define DEFINE_FEATURE_FLAG_ACCESSOROR(feature_name) \
-    inline bool feature_name() {                     \
-        return true;                                 \
-    }
-#endif  //  __ANDROID__
 
 DEFINE_FEATURE_FLAG_ACCESSOROR(rust_hyphenator);
-DEFINE_FEATURE_FLAG_ACCESSOROR(typeface_redesign_readonly);
 DEFINE_FEATURE_FLAG_ACCESSOROR(language_specific_extent);
+DEFINE_FEATURE_FLAG_ACCESSOROR(use_region_for_font_fallback);
+DEFINE_FEATURE_FLAG_ACCESSOROR(emoji_presentation_font_fallback);
+
+inline bool lazy_font_loading() {
+    static bool flag = com_android_text_flags_lazy_font_loading2();
+    return flag;
+}
 
 }  // namespace features
 
