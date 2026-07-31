@@ -154,7 +154,7 @@ private:
                                         const FVarTable& fvarTable) const;
         mutable android::LruCache<VariationSettings, std::shared_ptr<MinikinFont>>
                 mVarTypefaceCache2 GUARDED_BY(mMutex);
-        mutable android::LruCache<VariationSettings, HbFontUniquePtr*> mVarFontCache2
+        mutable android::LruCache<VariationSettings, std::shared_ptr<hb_font_t>> mVarFontCache2
                 GUARDED_BY(mMutex);
 
     private:
