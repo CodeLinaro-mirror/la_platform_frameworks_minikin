@@ -399,9 +399,9 @@ HbFontUniquePtr Font::ExternalRefs::getAdjustedFont(const VariationSettings& axe
     }
 
     std::lock_guard<std::mutex> lock(mMutex);
-    HbFontUniquePtr* cached = mVarFontCache2.get(axes);
+    const std::shared_ptr<hb_font_t>& cached = mVarFontCache2.get(axes);
     if (cached != nullptr) {
-        return HbFontUniquePtr(hb_font_reference(cached->get()));
+        return HbFontUniquePtr(hb_font_reference(cached.get()));
     }
 
     HbFontUniquePtr font(hb_font_create_sub_font(baseFont.get()));
@@ -415,7 +415,8 @@ HbFontUniquePtr Font::ExternalRefs::getAdjustedFont(const VariationSettings& axe
         variations.push_back({variation.axisTag, variation.value});
     }
     hb_font_set_variations(font.get(), variations.data(), variations.size());
-    mVarFontCache2.put(axes, new HbFontUniquePtr(hb_font_reference(font.get())));
+    mVarFontCache2.put(axes,
+                       std::shared_ptr<hb_font_t>(hb_font_reference(font.get()), hb_font_destroy));
     return font;
 }
 
