@@ -65,9 +65,8 @@ inline android::hash_t hash_type(const VariationSettings& vars) {
 std::shared_ptr<Font> Font::Builder::build() {
     if (mIsWeightSet && mIsSlantSet) {
         // No need to read OS/2 header of the font file.
-        HbFontUniquePtr hbFont = features::lazy_font_loading() ? nullptr : prepareFont(mTypeface);
         return std::shared_ptr<Font>(new Font(std::move(mTypeface), FontStyle(mWeight, mSlant),
-                                              std::move(hbFont), mLocaleListId));
+                                              prepareFont(mTypeface), mLocaleListId));
     }
 
     HbFontUniquePtr font = prepareFont(mTypeface);
@@ -118,15 +117,14 @@ Font::Font(const std::shared_ptr<Font>& parent, const VariationSettings& axes)
         // The parent font is fully initialized. Just create new one.
         std::shared_ptr<MinikinFont> typeface =
                 parent->baseTypeface()->createFontWithVariation(axes);
-        HbFontUniquePtr hbFont = features::lazy_font_loading() ? nullptr : prepareFont(typeface);
+        HbFontUniquePtr hbFont = prepareFont(typeface);
         mExternalRefsHolder.exchange(new ExternalRefs(std::move(typeface), std::move(hbFont)));
     } else {
         // If not fully initialized, set external ref builder for lazy creation.
         mExternalRefsBuilder = [=]() {
             std::shared_ptr<MinikinFont> typeface =
                     parent->baseTypeface()->createFontWithVariation(axes);
-            HbFontUniquePtr hbFont =
-                    features::lazy_font_loading() ? nullptr : prepareFont(typeface);
+            HbFontUniquePtr hbFont = prepareFont(typeface);
             return new ExternalRefs(std::move(typeface), std::move(hbFont));
         };
     }
@@ -187,15 +185,7 @@ const std::shared_ptr<MinikinFont>& Font::baseTypeface() const {
 }
 
 const HbFontUniquePtr& Font::baseFont() const {
-    return getExternalRefs()->getBaseFont();
-}
-
-const HbFontUniquePtr& Font::ExternalRefs::getBaseFont() const {
-    std::lock_guard<std::mutex> lock(mMutex);
-    if (!mBaseFont) {
-        mBaseFont = prepareFont(mTypeface);
-    }
-    return mBaseFont;
+    return getExternalRefs()->mBaseFont;
 }
 
 const Font::ExternalRefs* Font::getExternalRefs() const {
@@ -214,8 +204,8 @@ const Font::ExternalRefs* Font::getExternalRefs() const {
     } else {
         std::shared_ptr<MinikinFont> typeface =
                 MinikinFontFactory::getInstance().create(mTypefaceMetadataReader);
-        HbFontUniquePtr hbFont = features::lazy_font_loading() ? nullptr : prepareFont(typeface);
-        newExternalRefs = new Font::ExternalRefs(std::move(typeface), std::move(hbFont));
+        HbFontUniquePtr font = prepareFont(typeface);
+        newExternalRefs = new Font::ExternalRefs(std::move(typeface), std::move(font));
     }
     // Set the new ExternalRefs to mExternalRefsHolder if it is still null.
     Font::ExternalRefs* expected = nullptr;
@@ -307,9 +297,8 @@ HbFontUniquePtr Font::getAdjustedFont(int wght, int ital) const {
 }
 
 HbFontUniquePtr Font::ExternalRefs::getAdjustedFont(int wght, int ital) const {
-    const HbFontUniquePtr& baseFont = getBaseFont();
     if (wght == -1 && ital == -1) {
-        return HbFontUniquePtr(hb_font_reference(baseFont.get()));
+        return HbFontUniquePtr(hb_font_reference(mBaseFont.get()));
     }
 
     const uint16_t key = packKey(wght, ital);
@@ -320,7 +309,7 @@ HbFontUniquePtr Font::ExternalRefs::getAdjustedFont(int wght, int ital) const {
         return HbFontUniquePtr(hb_font_reference(it->second.get()));
     }
 
-    HbFontUniquePtr font(hb_font_create_sub_font(baseFont.get()));
+    HbFontUniquePtr font(hb_font_create_sub_font(mBaseFont.get()));
     std::vector<hb_variation_t> variations;
     variations.reserve(mTypeface->GetAxes().size());
     for (const FontVariation& variation : mTypeface->GetAxes()) {
@@ -393,9 +382,8 @@ HbFontUniquePtr Font::getAdjustedFont(const VariationSettings& axes) const {
 
 HbFontUniquePtr Font::ExternalRefs::getAdjustedFont(const VariationSettings& axes,
                                                     const FVarTable& table) const {
-    const HbFontUniquePtr& baseFont = getBaseFont();
     if (axes.empty()) {
-        return HbFontUniquePtr(hb_font_reference(baseFont.get()));
+        return HbFontUniquePtr(hb_font_reference(mBaseFont.get()));
     }
 
     std::lock_guard<std::mutex> lock(mMutex);
@@ -404,7 +392,7 @@ HbFontUniquePtr Font::ExternalRefs::getAdjustedFont(const VariationSettings& axe
         return HbFontUniquePtr(hb_font_reference(cached.get()));
     }
 
-    HbFontUniquePtr font(hb_font_create_sub_font(baseFont.get()));
+    HbFontUniquePtr font(hb_font_create_sub_font(mBaseFont.get()));
     std::vector<hb_variation_t> variations;
     variations.reserve(axes.size());
     for (const FontVariation& variation : axes) {

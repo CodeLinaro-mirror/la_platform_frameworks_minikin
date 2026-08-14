@@ -32,10 +32,6 @@ DEFINE_FEATURE_FLAG_ACCESSOROR(language_specific_extent);
 DEFINE_FEATURE_FLAG_ACCESSOROR(use_region_for_font_fallback);
 DEFINE_FEATURE_FLAG_ACCESSOROR(emoji_presentation_font_fallback);
 
-inline bool lazy_font_loading() {
-    static bool flag = com_android_text_flags_lazy_font_loading2();
-    return flag;
-}
 
 }  // namespace features
 

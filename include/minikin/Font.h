@@ -131,13 +131,12 @@ private:
     public:
         ExternalRefs(std::shared_ptr<MinikinFont>&& typeface, HbFontUniquePtr&& baseFont)
                 : mTypeface(std::move(typeface)),
+                  mBaseFont(std::move(baseFont)),
                   mVarTypefaceCache2(VARIATION_LRU_CACHE_SIZE),
-                  mVarFontCache2(VARIATION_LRU_CACHE_SIZE),
-                  mBaseFont(std::move(baseFont)) {}
-
-        const HbFontUniquePtr& getBaseFont() const;
+                  mVarFontCache2(VARIATION_LRU_CACHE_SIZE) {}
 
         std::shared_ptr<MinikinFont> mTypeface;
+        HbFontUniquePtr mBaseFont;
 
         // TODO: remove wght/ital only adjusted typeface pool once redesign typeface flag
         //       is removed.
@@ -156,14 +155,11 @@ private:
                 mVarTypefaceCache2 GUARDED_BY(mMutex);
         mutable android::LruCache<VariationSettings, std::shared_ptr<hb_font_t>> mVarFontCache2
                 GUARDED_BY(mMutex);
-
-    private:
-        mutable HbFontUniquePtr mBaseFont;
     };
 
     // Use Builder instead.
-    Font(std::shared_ptr<MinikinFont>&& typeface, FontStyle style,
-         HbFontUniquePtr&& baseFont = nullptr, uint32_t localeListId = kEmptyLocaleListId)
+    Font(std::shared_ptr<MinikinFont>&& typeface, FontStyle style, HbFontUniquePtr&& baseFont,
+         uint32_t localeListId)
             : mExternalRefsHolder(new ExternalRefs(std::move(typeface), std::move(baseFont))),
               mExternalRefsBuilder(nullptr),
               mStyle(style),
