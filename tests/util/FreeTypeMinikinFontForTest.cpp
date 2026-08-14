@@ -111,16 +111,6 @@ void FreeTypeMinikinFontForTest::GetFontExtent(MinikinExtent* extent, const Mini
     extent->descent = -static_cast<float>(mFtFace->descender) * paint.size / upem;
 }
 
-const void* FreeTypeMinikinFontForTest::GetFontData() const {
-    mFontDataRequested = true;
-    return mFontData;
-}
-
-size_t FreeTypeMinikinFontForTest::GetFontSize() const {
-    mFontDataRequested = true;
-    return mFontSize;
-}
-
 FreeTypeMinikinFontForTestFactory::FreeTypeMinikinFontForTestFactory() : MinikinFontFactory() {
     MinikinFontFactory::setInstance(this);
 }
